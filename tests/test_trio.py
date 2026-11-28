@@ -367,6 +367,24 @@ def test_fallback_uses_the_longest_draft_without_a_verdict(monkeypatch):
     assert "most complete" in final["note"]
 
 
+def test_fallback_reads_a_verdict_wrapped_in_underscore_italics(monkeypatch):
+    import re
+
+    def vote_in_italics(context):
+        letter = re.search(r"### Response ([A-Z])\nShort but right\.", context).group(1)
+        return f"Analysis...\n_Strongest: Response {letter}_"
+
+    final = _fallback_run(monkeypatch, vote_in_italics)
+    assert final["by"] == "claude" and final["text"] == "Short but right."
+    assert "rated strongest" in final["note"]
+
+
+def test_fallback_ignores_a_multi_letter_verdict_token(monkeypatch):
+    final = _fallback_run(monkeypatch, lambda context: "Strongest: Response AB")
+    assert final["by"] == "openai"
+    assert "most complete" in final["note"]
+
+
 def _independent_run(monkeypatch, fail_writer=False, keys=("claude", "openai", "gemini")):
     """Record which stage each model is called for, with claude as the independent synthesizer."""
     import asyncio
