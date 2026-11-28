@@ -49,7 +49,7 @@ FINAL_SYSTEM = (
 
 
 # The machine-readable verdict REVIEW_SYSTEM asks each reviewer to end with.
-_STRONGEST = re.compile(r"^[\s*_]*Strongest:?[\s*_]*Response\s+([A-Z])\b", re.IGNORECASE | re.MULTILINE)
+_STRONGEST = re.compile(r"^[\s*_]*Strongest:?[\s*_]*Response\s+([A-Z])(?![A-Za-z0-9])", re.IGNORECASE | re.MULTILINE)
 
 
 def _fallback_draft(drafts: dict[str, str], reviews: dict[str, str], letters: dict[str, str]) -> tuple[str, bool]:
